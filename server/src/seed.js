@@ -74,7 +74,7 @@ const menu = [
 ];
 await Branch.updateOne(
   { key: "blr" },
-  { $setOnInsert: { key: "blr", name: "Bengaluru · The Saffron Room", countryCode: "IN", currency: "INR", active: true } },
+  { $setOnInsert: { key: "blr", name: "The Waterfall Restaurant", countryCode: "IN", currency: "INR", active: true } },
   { upsert: true },
 );
 for (const name of ["Starters", "Mains", "Breads", "Beverages", "Desserts"])

@@ -610,10 +610,8 @@ export default function App() {
       <div className="brand">
         <div className="brand-mark">✳</div>
         <div>
-          <b>
-            Saffron<span>Table</span>
-          </b>
-          <small>RESTAURANT OS</small>
+          <b>The Waterfall Restaurant</b>
+          {/* <small>RESTAURANT &amp; BAR</small> */}
         </div>
         <button className="close-nav" onClick={() => setDrawer(false)}>
           <X size={18} />
@@ -624,7 +622,7 @@ export default function App() {
         <div className="venue-copy">
           <b>
             {branches.find((branch) => branch.key === branchKey)?.name ||
-              "The Saffron Room"}
+              "The Waterfall Restaurant"}
           </b>
           <small>
             {branches.find((branch) => branch.key === branchKey)?.countryCode ||
@@ -820,10 +818,8 @@ export default function App() {
           <div className="customer-brand">
             <i>✳</i>
             <span>
-              <b>
-                Saffron<span>Table</span>
-              </b>
-              <small>RESTAURANT & BAR</small>
+              <b>The Waterfall Restaurant</b>
+              {/* <small>RESTAURANT</small> */}
             </span>
           </div>
           <div className="table-chip">
@@ -991,7 +987,7 @@ export default function App() {
               </div>
             )}
             <footer className="customer-footer">
-              ✳ &nbsp; THE SAFFRON ROOM{" "}
+              ✳ &nbsp; THE WATERFALL RESTAURANT{" "}
               <span>Good food tastes better together.</span>
             </footer>
             {modal === "cart" && (
@@ -1386,7 +1382,7 @@ export default function App() {
         <PanelTitle
           eyebrow="SUNDAY, 11 OCTOBER"
           title="Good afternoon, Arjun"
-          sub="Here’s what’s happening at The Saffron Room today."
+          sub="Here’s what’s happening at The Waterfall Restaurant today."
           right={
             <button className="outline-btn" onClick={() => setPage("orders")}>
               <ClipboardList size={16} /> View all orders{" "}
@@ -2262,7 +2258,7 @@ export default function App() {
         <PanelTitle
           eyebrow="RESTAURANT PREFERENCES"
           title="Settings"
-          sub="Make the Saffron Room feel like yours."
+          sub="Make The Waterfall Restaurant feel like yours."
         />
         <div className="settings-card surface branch-settings-card">
           <div>
@@ -2345,7 +2341,7 @@ export default function App() {
         <div className="settings-card surface">
           <div>
             <span className="eyebrow">RESTAURANT</span>
-            <h3>The Saffron Room</h3>
+            <h3>The Waterfall Restaurant</h3>
             <p>Indiranagar, Bengaluru · +91 80 4567 8900</p>
           </div>
           <button
@@ -2415,7 +2411,7 @@ export default function App() {
               <input
                 id="branchName"
                 maxLength={80}
-                placeholder="e.g. Saffron Table · Dubai"
+                placeholder="e.g. The Waterfall Restaurant · Dubai"
               />
             </label>
             <label>

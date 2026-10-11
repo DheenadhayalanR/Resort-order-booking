@@ -549,8 +549,12 @@ mongoose
   .then(async () => {
     await Branch.updateOne(
       { key: defaultBranchKey },
-      { $setOnInsert: { key: defaultBranchKey, name: "Bengaluru · The Saffron Room", countryCode: "IN", currency: "INR", active: true } },
+      { $setOnInsert: { key: defaultBranchKey, name: "The Waterfall Restaurant", countryCode: "IN", currency: "INR", active: true } },
       { upsert: true },
+    );
+    await Branch.updateOne(
+      { key: defaultBranchKey, name: "Bengaluru · The Saffron Room" },
+      { $set: { name: "The Waterfall Restaurant" } },
     );
     await Promise.all([
       User.updateMany({ branchKey: { $exists: false } }, { $set: { branchKey: defaultBranchKey } }),

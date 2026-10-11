@@ -1,7 +1,7 @@
 {
-  "name": "Saffron Table",
-  "short_name": "Saffron",
-  "description": "Table-side menu ordering for The Saffron Room",
+  "name": "The Waterfall Restaurant",
+  "short_name": "Waterfall",
+  "description": "Table-side menu ordering for The Waterfall Restaurant",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f8f5",
