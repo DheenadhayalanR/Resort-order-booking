@@ -1,0 +1,10 @@
+{
+  "name": "Saffron Table",
+  "short_name": "Saffron",
+  "description": "Table-side menu ordering for The Saffron Room",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#164b3b",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
