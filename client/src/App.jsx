@@ -49,6 +49,25 @@ const IMG = [
   "photo-1601050690597-df0568f70950",
   "photo-1565299624946-b28f40a0ae38",
 ];
+const STAFF_PAGE_ROUTES = {
+  overview: "/staff",
+  orders: "/staff/orders",
+  menu: "/staff/menu",
+  categories: "/staff/categories",
+  reports: "/staff/reports",
+  billing: "/staff/billing",
+  tables: "/staff/tables",
+  staff: "/staff/access",
+  settings: "/staff/settings",
+};
+const STAFF_ROUTE_PAGES = Object.fromEntries(
+  Object.entries(STAFF_PAGE_ROUTES).map(([page, path]) => [path, page]),
+);
+const pageFromLocation = () => {
+  if (new URLSearchParams(location.search).has("table")) return "customer";
+  if (location.pathname === "/kitchen") return "orders";
+  return STAFF_ROUTE_PAGES[location.pathname] || "overview";
+};
 const COUNTRY_CURRENCIES = [
   { code: "INR", label: "India · Indian rupee", countryCode: "IN" },
   { code: "USD", label: "United States · US dollar", countryCode: "US" },
@@ -254,14 +273,11 @@ export default function App() {
     }
     return id;
   });
-  const [page, setPage] = useState(
+  const [page, setPage] = useState(() =>
+      sessionStorage.getItem("saffronToken") ||
       new URLSearchParams(location.search).has("table")
-        ? "customer"
-        : sessionStorage.getItem("saffronToken")
-          ? location.pathname === "/kitchen"
-            ? "orders"
-            : "overview"
-          : "login",
+        ? pageFromLocation()
+        : "login",
     ),
     [menu, setMenu] = useState(sample),
     [categoryList, setCategoryList] = useState([]),
@@ -278,6 +294,7 @@ export default function App() {
     [staffUsers, setStaffUsers] = useState([]),
     [staffLoading, setStaffLoading] = useState(false),
     [staffError, setStaffError] = useState(""),
+    [staffRetry, setStaffRetry] = useState(0),
     [staffActionId, setStaffActionId] = useState(""),
     [branchCurrency, setBranchCurrency] = useState(
       () => localStorage.getItem("saffronCurrency") || "INR",
@@ -313,6 +330,16 @@ export default function App() {
         "admin",
     ),
     [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const syncPageFromUrl = () => setPage(pageFromLocation());
+    window.addEventListener("popstate", syncPageFromUrl);
+    return () => window.removeEventListener("popstate", syncPageFromUrl);
+  }, []);
+  useEffect(() => {
+    const route = STAFF_PAGE_ROUTES[page];
+    if (!route || location.pathname === "/kitchen" || location.pathname === route) return;
+    history.replaceState({}, "", route);
+  }, [page]);
   const staffRequest = (url, options = {}) => {
     const token = sessionStorage.getItem("saffronToken") || "";
     const separator = String(url).includes("?") ? "&" : "?";
@@ -433,9 +460,24 @@ export default function App() {
     setStaffError("");
     staffRequest("/api/users")
       .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not load staff");
-        if (!cancelled) setStaffUsers(Array.isArray(data) ? data : []);
+        const body = await response.text();
+        let data = null;
+        if (body) {
+          try {
+            data = JSON.parse(body);
+          } catch {
+            throw new Error(
+              `Staff service returned an unreadable response (HTTP ${response.status}). Check the API server and try again.`,
+            );
+          }
+        }
+        if (!response.ok)
+          throw new Error(data?.error || `Could not load staff (HTTP ${response.status})`);
+        if (!Array.isArray(data))
+          throw new Error(
+            `Staff service returned an empty or invalid response (HTTP ${response.status}). Check the API server and try again.`,
+          );
+        if (!cancelled) setStaffUsers(data);
       })
       .catch((error) => {
         if (!cancelled) setStaffError(error.message || "Could not load staff");
@@ -444,7 +486,7 @@ export default function App() {
         if (!cancelled) setStaffLoading(false);
       });
     return () => { cancelled = true; };
-  }, [page, role, branchKey]);
+  }, [page, role, branchKey, staffRetry]);
   useEffect(() => {
     if (!new URLSearchParams(location.search).has("table")) return;
     const params = new URLSearchParams(location.search),
@@ -627,9 +669,12 @@ export default function App() {
     }
   };
   const go = (p) => {
+    const route = STAFF_PAGE_ROUTES[p];
+    if (route && location.pathname !== "/kitchen" && location.pathname !== route) {
+      history.pushState({}, "", route);
+    }
     setPage(p);
     setDrawer(false);
-    if (p !== "customer") history.replaceState({}, "", location.pathname);
   };
   const Sidebar = () => (
     <aside className={`sidebar ${drawer ? "open" : ""}`}>
@@ -2167,7 +2212,12 @@ export default function App() {
           {staffLoading ? (
             <div className="staff-state">Loading staff access…</div>
           ) : staffError ? (
-            <div className="staff-state staff-state-error" role="alert">{staffError}</div>
+            <div className="staff-state staff-state-error" role="alert">
+              <span>{staffError}</span>
+              <button className="outline-btn" onClick={() => setStaffRetry((attempt) => attempt + 1)}>
+                Try again
+              </button>
+            </div>
           ) : staffUsers.length === 0 ? (
             <div className="staff-state">No team members are assigned to this branch yet.</div>
           ) : staffUsers.map((user) => {

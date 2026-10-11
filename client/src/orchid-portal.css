@@ -447,9 +447,201 @@ body:has(.admin-app),
 .admin-app .staff-active.is-disabled { color: #c3a4a8 !important; }
 .admin-app .staff-active.is-disabled i { background: #cc747b !important; box-shadow: none; }
 .admin-app .staff-state { padding: 26px 18px; color: #c1aec5; text-align: center; font-size: 13px; }
-.admin-app .staff-state-error { color: #f0aaa5; }
+.admin-app .staff-state-error { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #f0aaa5; }
 
 @media (max-width: 620px) {
   .admin-app .pulse-content { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .admin-app .pulse-bars { height: 108px; }
+}
+
+/* Keep order tickets readable and cohesive on the dark Orchid surfaces. */
+.admin-app .order-card,
+.kitchen-mode .order-card {
+  min-width: 0;
+  min-height: 300px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  color: #f4eaf4 !important;
+  background: linear-gradient(155deg, rgba(56, 31, 62, .98), rgba(39, 23, 46, .98)) !important;
+  border: 1px solid rgba(224, 177, 218, .2) !important;
+  box-shadow: 0 10px 24px rgba(8, 3, 12, .18) !important;
+}
+.admin-app .order-board { align-items: start !important; }
+.admin-app .order-column { display: flex; flex-direction: column; align-self: start; min-width: 0; }
+.admin-app .order-column > .order-card { flex: 0 0 auto; }
+.admin-app .order-card-top { gap: 8px; align-items: center; }
+.admin-app .order-card-top > b { min-width: 0; color: #fff3fb !important; overflow-wrap: anywhere; }
+.admin-app .order-card .status {
+  flex: 0 0 auto;
+  padding: 6px 10px !important;
+  color: #f8eafa !important;
+  background: rgba(212, 174, 211, .13) !important;
+  border: 1px solid rgba(224, 177, 218, .2) !important;
+  border-radius: 999px !important;
+  line-height: 1.2;
+}
+.admin-app .order-card .status-new { color: #f3d29b !important; background: rgba(213, 164, 95, .14) !important; border-color: rgba(213, 164, 95, .26) !important; }
+.admin-app .order-card .status-preparing { color: #b9ddf0 !important; background: rgba(112, 169, 203, .14) !important; border-color: rgba(112, 169, 203, .25) !important; }
+.admin-app .order-card .status-ready { color: #a8e4bf !important; background: rgba(91, 176, 129, .14) !important; border-color: rgba(91, 176, 129, .25) !important; }
+.admin-app .order-card .status-served { color: #c5d7c8 !important; background: rgba(145, 170, 149, .13) !important; border-color: rgba(145, 170, 149, .23) !important; }
+.admin-app .order-card .status-cancelled { color: #ffc1bd !important; background: rgba(226, 110, 112, .12) !important; border-color: rgba(226, 110, 112, .24) !important; }
+.admin-app .order-card .order-tableline { min-width: 0; color: #c9b9cf !important; }
+.admin-app .order-card .table-label {
+  flex: 0 0 auto;
+  color: #f1d5a0 !important;
+  background: rgba(240, 206, 144, .1) !important;
+  border: 1px solid rgba(240, 206, 144, .2) !important;
+  border-radius: 8px !important;
+}
+.admin-app .order-card .order-items { color: #e2d5e5 !important; }
+.admin-app .order-card .order-items > div { gap: 10px; }
+.admin-app .order-card .order-items > div > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.admin-app .order-card .order-items > div > span:last-child { flex: 0 0 auto; color: #e5c27e !important; }
+.admin-app .order-card .order-note {
+  color: #f2d69f !important;
+  background: rgba(214, 160, 92, .11) !important;
+  border: 1px solid rgba(214, 160, 92, .2) !important;
+  border-radius: 10px !important;
+}
+.admin-app .order-card-bottom {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px 10px !important;
+  min-width: 0;
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(224, 177, 218, .18) !important;
+}
+.admin-app .order-card-bottom > b {
+  grid-column: 1 / -1;
+  color: #f1d28f !important;
+  font-size: 1rem !important;
+  line-height: 1.25;
+}
+/* Explicitly clear legacy light-theme fills on the ticket header and footer. */
+.admin-app .order-card-top,
+.admin-app .order-card-bottom,
+.admin-app .order-card-top > b,
+.admin-app .order-card-bottom > b {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.admin-app .order-card-top,
+.admin-app .order-card-bottom {
+  border: 0 !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+.admin-app .order-card-top > b { color: #fff3fb !important; }
+.admin-app .order-card .order-action {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  height: auto !important;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px !important;
+  color: #211629 !important;
+  background: linear-gradient(135deg, #f3d492, #dfb467) !important;
+  border: 1px solid rgba(255, 229, 177, .32) !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+}
+.admin-app .order-card .order-action.green { color: #f2fff7 !important; background: linear-gradient(135deg, #367e5b, #286646) !important; border-color: rgba(146, 220, 176, .24) !important; }
+.admin-app .order-card .quiet-link {
+  justify-self: end;
+  min-width: 0;
+  padding: 7px 2px !important;
+  color: #f0b5b3 !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+}
+.admin-app .order-card .quiet-link:hover { color: #ffd1ce !important; text-decoration: underline; }
+.admin-app .order-card .served-label {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+  color: #a8e4bf !important;
+  background: rgba(91, 176, 129, .13) !important;
+  border: 1px solid rgba(91, 176, 129, .22) !important;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+}
+@media (max-width: 620px) {
+  .admin-app .order-card-bottom { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-app .order-card .order-action { font-size: 11px !important; }
+}
+
+/* Billing tickets stay on the Orchid palette from heading through payment. */
+.admin-app .bill-card {
+  overflow: hidden;
+  padding: 0 !important;
+  color: #f4eaf4 !important;
+  background: linear-gradient(155deg, rgba(48, 27, 55, .98), rgba(34, 20, 41, .99)) !important;
+  border: 1px solid rgba(224, 177, 218, .22) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 32px rgba(8, 3, 12, .2) !important;
+}
+.admin-app .bill-card-top {
+  min-height: 76px;
+  height: auto;
+  padding: 14px 20px !important;
+  color: #f4eaf4 !important;
+  background: rgba(255, 255, 255, .035) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(224, 177, 218, .16) !important;
+}
+.admin-app .bill-id { min-width: 0; gap: 12px; }
+.admin-app .bill-id > div { min-width: 0; }
+.admin-app .bill-id > div > b { color: #fff2fb !important; font-size: 13px; }
+.admin-app .bill-id small { color: #c3b2c9 !important; font-size: 11px; }
+.admin-app .bill-id small i { background: #8e7895 !important; }
+.admin-app .bill-receipt-icon { flex: 0 0 auto; color: #9fd4b2 !important; background: rgba(95, 165, 119, .15) !important; border: 1px solid rgba(138, 208, 160, .18); border-radius: 10px; }
+.admin-app .payment-status { padding: 7px 10px !important; border: 1px solid transparent; border-radius: 999px !important; font-size: 10px !important; letter-spacing: .04em; }
+.admin-app .payment-status.unpaid { color: #f4d18e !important; background: rgba(213, 164, 95, .12) !important; border-color: rgba(213, 164, 95, .24) !important; }
+.admin-app .payment-status.paid { color: #a8e4bf !important; background: rgba(91, 176, 129, .13) !important; border-color: rgba(91, 176, 129, .23) !important; }
+.admin-app .bill-body { min-width: 0; padding: 20px !important; grid-template-columns: minmax(0, 1fr) minmax(190px, 230px); gap: 28px !important; }
+.admin-app .bill-items-table { min-width: 0; }
+.admin-app .bill-th { height: 34px; color: #d0b4d0 !important; border-bottom-color: rgba(224, 177, 218, .22) !important; }
+.admin-app .bill-tr { min-height: 40px; height: auto; color: #d5c5d9 !important; border-bottom-color: rgba(224, 177, 218, .14) !important; }
+.admin-app .bill-tr b { color: #f0cf91 !important; }
+.admin-app .bill-aside > div { color: #c4b4c9 !important; }
+.admin-app .bill-aside > div b { color: #f0e6f1 !important; }
+.admin-app .bill-aside .aside-total { border-top-color: rgba(224, 177, 218, .2) !important; color: #fff2fb !important; }
+.admin-app .bill-aside .aside-total b { color: #f3d391 !important; font-size: 14px !important; }
+.admin-app .bill-card-footer {
+  min-height: 76px;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px !important;
+  color: #e8d9e9 !important;
+  background: rgba(13, 8, 18, .28) !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(224, 177, 218, .16) !important;
+}
+.admin-app .method-select label { color: #c6b3cc !important; font-size: 10px; }
+.admin-app .method-select select { min-width: 94px; height: 38px; padding: 0 11px !important; color: #f6edf7 !important; background: #21152a !important; border: 1px solid rgba(224, 177, 218, .25) !important; border-radius: 9px !important; font-size: 12px !important; }
+.admin-app .bill-card-footer .outline-btn { min-height: 40px; color: #e8d8eb !important; background: rgba(255,255,255,.045) !important; border: 1px solid rgba(224,177,218,.22) !important; border-radius: 9px !important; }
+.admin-app .bill-card-footer .primary-btn { min-height: 40px; color: #27172a !important; background: linear-gradient(135deg, #f0cf8e, #dbaa5f) !important; border-color: rgba(255,226,173,.35) !important; border-radius: 9px !important; }
+.admin-app .bill-card-footer .primary-btn:disabled { opacity: 1 !important; color: #ddc99f !important; background: rgba(218, 183, 119, .12) !important; border-color: rgba(218,183,119,.2) !important; }
+.admin-app .bill-card-footer .paid-btn { color: #a8e4bf !important; background: rgba(91,176,129,.12) !important; border-color: rgba(91,176,129,.24) !important; }
+@media (max-width: 760px) {
+  .admin-app .bill-body { grid-template-columns: minmax(0, 1fr); gap: 16px !important; }
+  .admin-app .bill-aside { width: 100%; margin: 0; }
+  .admin-app .bill-card-footer { flex-wrap: wrap; justify-content: flex-start; }
+  .admin-app .method-select { width: 100%; margin: 0 0 2px; }
+  .admin-app .bill-card-footer > button { flex: 1 1 auto; }
 }

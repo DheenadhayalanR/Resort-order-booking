@@ -13,7 +13,8 @@ function Gate() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   if (new URLSearchParams(location.search).has("table")) return <App />;
-  if (location.pathname !== "/staff" && location.pathname !== "/kitchen") return <Suspense fallback={loadingScreen}><RestaurantScene onStaff={() => { location.href = "/staff"; }} onOrder={() => {}} /></Suspense>;
+  const isStaffRoute = location.pathname === "/staff" || location.pathname.startsWith("/staff/");
+  if (!isStaffRoute && location.pathname !== "/kitchen") return <Suspense fallback={loadingScreen}><RestaurantScene onStaff={() => { location.href = "/staff"; }} onOrder={() => {}} /></Suspense>;
   if (authenticated) return <Suspense fallback={loadingScreen}><App /></Suspense>;
   async function login(event) {
     event.preventDefault(); setError(""); setBusy(true);

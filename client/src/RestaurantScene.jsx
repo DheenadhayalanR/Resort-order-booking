@@ -116,6 +116,122 @@ function TableSet({ position, round = false }) {
     </group>
   );
 }
+function AnimatedPerson({
+  position,
+  rotation = 0,
+  kind = "guest",
+  phase = 0,
+  reduced = false,
+}) {
+  const root = useRef(null);
+  const torso = useRef(null);
+  const leftArm = useRef(null);
+  const rightArm = useRef(null);
+  const seated = kind === "guest";
+  const chef = kind === "chef";
+  const outfit = chef ? "#eee8dc" : kind === "cashier" ? "#315b4b" : ["#7b4c69", "#506878", "#a76d43"][phase % 3];
+  const pants = chef ? "#34313a" : kind === "cashier" ? "#252934" : "#38303a";
+  const skin = ["#b97d59", "#d39a72", "#8c5c43"][phase % 3];
+  const headY = seated ? 1.48 : 1.78;
+  const shoulderY = seated ? 1.12 : 1.42;
+
+  useFrame(({ clock }) => {
+    if (reduced) return;
+    const t = clock.elapsedTime + phase * 1.7;
+    if (root.current) {
+      root.current.position.x = position[0] + (!seated ? Math.sin(t * (chef ? 1.15 : .65)) * (chef ? .11 : .035) : 0);
+      root.current.position.y = position[1] + Math.sin(t * 1.7) * .012;
+    }
+    if (torso.current) torso.current.rotation.z = Math.sin(t * 1.2) * .018;
+    if (leftArm.current) leftArm.current.rotation.x = Math.PI / 2 + Math.sin(t * (chef ? 2.3 : 1.35)) * (chef ? .16 : .055);
+    if (rightArm.current) rightArm.current.rotation.x = Math.PI / 2 + Math.cos(t * (chef ? 1.9 : 1.1)) * (chef ? .14 : .05);
+  });
+
+  return (
+    <group ref={root} position={position} rotation={[0, rotation, 0]}>
+      {seated ? (
+        <>
+          <mesh position={[-.12, .43, .22]} castShadow>
+            <boxGeometry args={[.17, .16, .58]} />
+            <meshStandardMaterial color={pants} roughness={.85} />
+          </mesh>
+          <mesh position={[.12, .43, .22]} castShadow>
+            <boxGeometry args={[.17, .16, .58]} />
+            <meshStandardMaterial color={pants} roughness={.85} />
+          </mesh>
+        </>
+      ) : (
+        <>
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              <mesh position={[side * .12, .47, 0]} castShadow>
+                <cylinderGeometry args={[.075, .095, .78, 10]} />
+                <meshStandardMaterial color={pants} roughness={.8} />
+              </mesh>
+              <mesh position={[side * .12, .09, .09]} castShadow>
+                <boxGeometry args={[.16, .12, .29]} />
+                <meshStandardMaterial color="#211c25" roughness={.8} />
+              </mesh>
+            </group>
+          ))}
+        </>
+      )}
+      <mesh ref={torso} position={[0, seated ? .91 : 1.12, 0]} castShadow>
+        <capsuleGeometry args={[seated ? .2 : .22, seated ? .3 : .55, 4, 10]} />
+        <meshStandardMaterial color={outfit} roughness={.82} />
+      </mesh>
+      {kind === "cashier" && (
+        <mesh position={[0, seated ? .84 : 1.02, .16]}>
+          <boxGeometry args={[.3, .38, .035]} />
+          <meshStandardMaterial color="#b8874c" roughness={.82} />
+        </mesh>
+      )}
+      {[-1, 1].map((side) => (
+        <group
+          key={side}
+          ref={side < 0 ? leftArm : rightArm}
+          position={[side * .25, shoulderY, .1]}
+          rotation={[Math.PI / 2, 0, side * .17]}
+        >
+          <mesh position={[0, .22, 0]} castShadow>
+            <capsuleGeometry args={[.065, .34, 4, 8]} />
+            <meshStandardMaterial color={outfit} roughness={.8} />
+          </mesh>
+          <mesh position={[0, .47, 0]}>
+            <sphereGeometry args={[.07, 12, 10]} />
+            <meshStandardMaterial color={skin} roughness={.8} />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, headY, 0]} castShadow>
+        <sphereGeometry args={[.205, 16, 14]} />
+        <meshStandardMaterial color={skin} roughness={.8} />
+      </mesh>
+      <mesh position={[0, headY + .12, -.015]}>
+        <sphereGeometry args={[.205, 16, 10, 0, Math.PI * 2, 0, Math.PI * .48]} />
+        <meshStandardMaterial color={chef ? "#eee8dc" : "#28212a"} roughness={.95} />
+      </mesh>
+      {chef && (
+        <group position={[0, headY + .2, 0]}>
+          <mesh position={[0, .07, 0]}>
+            <cylinderGeometry args={[.16, .19, .12, 16]} />
+            <meshStandardMaterial color="#f4eee3" roughness={.8} />
+          </mesh>
+          {[-.1, 0, .1].map((x) => (
+            <mesh key={x} position={[x, .14, 0]}>
+              <sphereGeometry args={[.09, 10, 8]} />
+              <meshStandardMaterial color="#fbf6ed" roughness={.8} />
+            </mesh>
+          ))}
+        </group>
+      )}
+      <mesh position={[0, headY - .015, .192]}>
+        <sphereGeometry args={[.035, 10, 8]} />
+        <meshStandardMaterial color="#e5b18a" roughness={.65} />
+      </mesh>
+    </group>
+  );
+}
 function Room({ selected, tour, onSelect, reduced }) {
   const orb = useRef(),
     cam = useRef({ elapsed: 0, index: 0 });
@@ -320,6 +436,14 @@ function Room({ selected, tour, onSelect, reduced }) {
           />
         </mesh>
       </group>
+      <AnimatedPerson position={[-3.93, 0, -0.4]} rotation={Math.PI / 2} phase={0} reduced={reduced} />
+      <AnimatedPerson position={[-1.47, 0, -0.4]} rotation={-Math.PI / 2} phase={1} reduced={reduced} />
+      <AnimatedPerson position={[-1.43, 0, -1.7]} rotation={Math.PI / 2} phase={2} reduced={reduced} />
+      <AnimatedPerson position={[1.03, 0, -1.7]} rotation={-Math.PI / 2} phase={1} reduced={reduced} />
+      <AnimatedPerson position={[-1.02, 0, -3.2]} rotation={-Math.PI / 2} phase={0} reduced={reduced} />
+      <AnimatedPerson position={[3.05, 0, -2.45]} rotation={Math.PI} kind="chef" phase={1} reduced={reduced} />
+      <AnimatedPerson position={[4.35, 0, -2.55]} rotation={Math.PI} kind="chef" phase={2} reduced={reduced} />
+      <AnimatedPerson position={[-4, 0, -3.82]} rotation={0} kind="cashier" phase={1} reduced={reduced} />
       {spots.map((s) => (
         <Float key={s.id} speed={1.2} floatIntensity={0.12}>
           <group
