@@ -19,11 +19,14 @@ const app = express(),
       methods: ["GET", "POST", "PATCH"],
     },
   });
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error("Authentication required"));
-    socket.data.user = jwt.verify(token, process.env.JWT_SECRET || "dev-only-change-me");
+    const user = jwt.verify(token, process.env.JWT_SECRET || "dev-only-change-me");
+    const account = await User.findById(user.id).select("active").lean();
+    if (!account?.active) return next(new Error("Account access has been removed"));
+    socket.data.user = user;
     next();
   } catch { next(new Error("Invalid session")); }
 });
@@ -40,17 +43,25 @@ const tokenFor = (u) =>
     { expiresIn: "12h" },
   );
 function auth(...roles) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
+    let d;
     try {
       let h = req.headers.authorization || "",
         token = h.startsWith("Bearer ") ? h.slice(7) : "";
-      let d = jwt.verify(token, process.env.JWT_SECRET || "dev-only-change-me");
+      d = jwt.verify(token, process.env.JWT_SECRET || "dev-only-change-me");
+    } catch {
+      return res.status(401).json({ error: "Please sign in" });
+    }
+    try {
+      const account = await User.findById(d.id).select("active").lean();
+      if (!account?.active)
+        return res.status(401).json({ error: "Your account access has been removed" });
       req.user = d;
       if (roles.length && !roles.includes(d.role))
         return res.status(403).json({ error: "Insufficient permission" });
       next();
     } catch {
-      return res.status(401).json({ error: "Please sign in" });
+      return res.status(401).json({ error: "Could not verify your account" });
     }
   };
 }
@@ -186,6 +197,28 @@ app.post("/api/users", auth("admin"), asyncRoute(async (req, res) => {
   if (!name?.trim() || !/^\S+@\S+\.\S+$/.test(String(email || "")) || String(password || "").length < 10 || !["admin", "kitchen", "cashier"].includes(role)) return res.status(400).json({ error: "Enter a name, valid email, role, and a password of at least 10 characters" });
   const user = await User.create({ name: name.trim(), email: email.toLowerCase(), passwordHash: await bcrypt.hash(password, 12), role, branchKey: branchKeyFor(req) });
   res.status(201).json({ _id: user._id, name: user.name, email: user.email, role: user.role, active: user.active });
+}));
+app.patch("/api/users/:id", auth("admin"), asyncRoute(async (req, res) => {
+  if (typeof req.body.active !== "boolean")
+    return res.status(400).json({ error: "Choose whether staff access should be active" });
+  const branchKey = branchKeyFor(req);
+  const user = await User.findOne({ _id: req.params.id, branchKey });
+  if (!user) return res.status(404).json({ error: "Staff member not found for this branch" });
+  if (!req.body.active && String(user._id) === String(req.user.id))
+    return res.status(400).json({ error: "You cannot remove your own administrator access" });
+  if (!req.body.active && user.role === "admin") {
+    const activeAdmins = await User.countDocuments({ branchKey, role: "admin", active: true });
+    if (activeAdmins <= 1)
+      return res.status(409).json({ error: "Keep at least one active administrator for this branch" });
+  }
+  user.active = req.body.active;
+  await user.save();
+  if (!user.active) {
+    for (const socket of io.sockets.sockets.values()) {
+      if (String(socket.data.user?.id) === String(user._id)) socket.disconnect(true);
+    }
+  }
+  res.json({ _id: user._id, name: user.name, email: user.email, role: user.role, active: user.active, branchKey: user.branchKey });
 }));
 app.get(
   "/api/menu",

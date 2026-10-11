@@ -1,0 +1,125 @@
+/* Calm, high-contrast staff portal theme inspired by The Waterfall Restaurant. */
+.admin-app {
+  --portal-bg: #f3f1e9;
+  --portal-panel: #ffffff;
+  --portal-panel-soft: #faf9f5;
+  --portal-ink: #203a32;
+  --portal-muted: #718078;
+  --portal-line: #e5e2d8;
+  --portal-gold: #b18a4a;
+  background: var(--portal-bg) !important;
+  background-image: none !important;
+  color: var(--portal-ink) !important;
+  color-scheme: light;
+}
+
+.admin-app .sidebar {
+  background: #17372f !important;
+  background-image: none !important;
+  color: #f7f4ec !important;
+  border-right: 1px solid rgba(255,255,255,.09) !important;
+}
+
+.admin-app .sidebar *,
+.admin-app .sidebar a,
+.admin-app .sidebar button { color: inherit; }
+
+.admin-app .sidebar a:hover,
+.admin-app .sidebar button:hover { background-color: rgba(255,255,255,.08) !important; }
+
+.admin-app .topbar {
+  background: rgba(255,255,255,.96) !important;
+  color: var(--portal-ink) !important;
+  border-bottom: 1px solid var(--portal-line) !important;
+  box-shadow: 0 2px 12px rgba(32,58,50,.04) !important;
+}
+
+.admin-app .main-content,
+.admin-app main {
+  background: var(--portal-bg) !important;
+  background-image: none !important;
+  color: var(--portal-ink) !important;
+}
+
+.admin-app .surface,
+.admin-app [class*="-card"],
+.admin-app [class*="-panel"],
+.admin-app [class*="-section"] {
+  background-color: var(--portal-panel) !important;
+  background-image: none !important;
+  color: var(--portal-ink) !important;
+  border-color: var(--portal-line) !important;
+  box-shadow: 0 8px 24px rgba(32,58,50,.045) !important;
+  backdrop-filter: none !important;
+}
+
+.admin-app h1,
+.admin-app h2,
+.admin-app h3,
+.admin-app h4,
+.admin-app .stat-value,
+.admin-app [class*="title"] {
+  color: var(--portal-ink) !important;
+}
+
+.admin-app p,
+.admin-app label,
+.admin-app small,
+.admin-app [class*="muted"],
+.admin-app [class*="subtitle"] { color: var(--portal-muted) !important; }
+
+.admin-app input,
+.admin-app select,
+.admin-app textarea {
+  color: var(--portal-ink) !important;
+  background: #fff !important;
+  border-color: #dcded5 !important;
+  box-shadow: none !important;
+}
+
+.admin-app input::placeholder,
+.admin-app textarea::placeholder { color: #98a19b !important; }
+
+.admin-app table { color: var(--portal-ink) !important; }
+.admin-app th { color: #596a62 !important; background: #f7f6f1 !important; }
+.admin-app td { border-color: #ece9e1 !important; }
+
+.admin-app button:not(.sidebar button),
+.admin-app a[class*="button"] { border-radius: 10px; }
+
+.kitchen-mode {
+  background: var(--portal-bg, #f3f1e9) !important;
+  background-image: none !important;
+  color: var(--portal-ink, #203a32) !important;
+  color-scheme: light;
+}
+
+.kitchen-mode .topbar,
+.kitchen-mode header {
+  background: #fff !important;
+  color: #203a32 !important;
+  border-color: #e5e2d8 !important;
+}
+
+.kitchen-mode main,
+.kitchen-mode .main-content,
+.kitchen-mode [class*="board"] {
+  background: #f3f1e9 !important;
+  background-image: none !important;
+  color: #203a32 !important;
+}
+
+.kitchen-mode [class*="card"],
+.kitchen-mode [class*="column"],
+.kitchen-mode [class*="panel"] {
+  background: #fff !important;
+  color: #203a32 !important;
+  border-color: #e5e2d8 !important;
+  box-shadow: 0 8px 24px rgba(32,58,50,.045) !important;
+}
+
+@media (max-width: 760px) {
+  .admin-app .main-content { padding: 18px !important; }
+  .admin-app [class*="-card"],
+  .admin-app [class*="-panel"] { border-radius: 14px !important; }
+}

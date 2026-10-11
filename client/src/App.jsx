@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import "./obsidian.css";
+import "./clean-portal.css";
+import "./orchid-portal.css";
 import { io } from "socket.io-client";
 import QRCode from "qrcode";
 import {
@@ -36,6 +38,7 @@ import {
   Tags,
   BarChart3,
 } from "lucide-react";
+const PortalAtmosphere = lazy(() => import("./PortalAtmosphere.jsx"));
 const IMG = [
   "photo-1599487488170-d11ec9c172f0",
   "photo-1565557623262-b51c2513a641",
@@ -272,6 +275,10 @@ export default function App() {
       () => localStorage.getItem("saffronBranch") || "blr",
     ),
     [branches, setBranches] = useState([]),
+    [staffUsers, setStaffUsers] = useState([]),
+    [staffLoading, setStaffLoading] = useState(false),
+    [staffError, setStaffError] = useState(""),
+    [staffActionId, setStaffActionId] = useState(""),
     [branchCurrency, setBranchCurrency] = useState(
       () => localStorage.getItem("saffronCurrency") || "INR",
     ),
@@ -419,6 +426,25 @@ export default function App() {
     } catch {}
     return () => s?.disconnect();
   }, [branchKey, branchCurrency]);
+  useEffect(() => {
+    if (page !== "staff" || role !== "admin") return;
+    let cancelled = false;
+    setStaffLoading(true);
+    setStaffError("");
+    staffRequest("/api/users")
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load staff");
+        if (!cancelled) setStaffUsers(Array.isArray(data) ? data : []);
+      })
+      .catch((error) => {
+        if (!cancelled) setStaffError(error.message || "Could not load staff");
+      })
+      .finally(() => {
+        if (!cancelled) setStaffLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [page, role, branchKey]);
   useEffect(() => {
     if (!new URLSearchParams(location.search).has("table")) return;
     const params = new URLSearchParams(location.search),
@@ -617,40 +643,6 @@ export default function App() {
           <X size={18} />
         </button>
       </div>
-      <div className="venue">
-        <div className="venue-dot" />
-        <div className="venue-copy">
-          <b>
-            {branches.find((branch) => branch.key === branchKey)?.name ||
-              "The Waterfall Restaurant"}
-          </b>
-          <small>
-            {branches.find((branch) => branch.key === branchKey)?.countryCode ||
-              "IN"}{" "}
-            · {branchCurrency}
-          </small>
-        </div>
-        {role === "admin" && branches.length > 1 ? (
-          <select
-            className="branch-select"
-            aria-label="Select branch"
-            value={branchKey}
-            onChange={(event) => {
-              const next = event.target.value;
-              setBranchKey(next);
-              localStorage.setItem("saffronBranch", next);
-            }}
-          >
-            {branches.map((branch) => (
-              <option key={branch.key} value={branch.key}>
-                {branch.name} · {branch.currency}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <ChevronDown size={15} />
-        )}
-      </div>
       <small className="nav-cap">WORKSPACE</small>
       <nav>
         {[
@@ -737,6 +729,24 @@ export default function App() {
         <ChevronRight size={13} />
         <b>{title}</b>
       </div>
+      {role === "admin" && branches.length > 1 && (
+        <select
+          className="topbar-branch-select"
+          aria-label="Select branch"
+          value={branchKey}
+          onChange={(event) => {
+            const next = event.target.value;
+            setBranchKey(next);
+            localStorage.setItem("saffronBranch", next);
+          }}
+        >
+          {branches.map((branch) => (
+            <option key={branch.key} value={branch.key}>
+              {branch.name} · {branch.currency}
+            </option>
+          ))}
+        </select>
+      )}
       <div className="top-actions">
         <div className="service-pill">
           <i /> Service live
@@ -1087,7 +1097,8 @@ export default function App() {
       [report, setReport] = useState(null),
       [itemsReport, setItemsReport] = useState([]),
       [reportLoading, setReportLoading] = useState(true),
-      [reportError, setReportError] = useState("");
+      [reportError, setReportError] = useState(""),
+      [reportRetry, setReportRetry] = useState(0);
     useEffect(() => {
       let cancelled = false;
       setReportLoading(true);
@@ -1127,7 +1138,7 @@ export default function App() {
       return () => {
         cancelled = true;
       };
-    }, [from, to, branchKey]);
+    }, [from, to, branchKey, reportRetry]);
     return (
       <>
         <Header title="Sales reports" />
@@ -1138,7 +1149,7 @@ export default function App() {
             sub="Track orders placed and payments collected for a selected period."
           />
           <div
-            className="settings-card surface"
+            className="settings-card surface report-date-filters"
             style={{
               display: "flex",
               gap: 16,
@@ -1147,7 +1158,7 @@ export default function App() {
             }}
           >
             <label>
-              From
+              <span>From</span>
               <input
                 type="date"
                 value={from}
@@ -1156,7 +1167,7 @@ export default function App() {
               />
             </label>
             <label>
-              To
+              <span>To</span>
               <input
                 type="date"
                 value={to}
@@ -1165,11 +1176,21 @@ export default function App() {
               />
             </label>
           </div>
-          {reportError && (
-            <div className="empty-state surface">{reportError}</div>
-          )}
           {reportLoading ? (
-            <div className="empty-state surface">Loading report…</div>
+            <div className="surface report-state" role="status">
+              <span className="report-state-icon"><RefreshCw size={20} /></span>
+              <h3>Preparing your report</h3>
+              <p>Gathering orders and payment totals for this date range.</p>
+            </div>
+          ) : reportError ? (
+            <div className="surface report-state report-state-error" role="alert">
+              <span className="report-state-icon"><RefreshCw size={20} /></span>
+              <h3>We couldn’t load this report</h3>
+              <p>{reportError}</p>
+              <button className="outline-btn" onClick={() => setReportRetry((n) => n + 1)}>
+                <RefreshCw size={15} /> Try again
+              </button>
+            </div>
           ) : (
             report && (
               <>
@@ -1468,13 +1489,15 @@ export default function App() {
               <b>84</b>
               <span>orders so far today</span>
             </div>
-            <div className="pulse-bars">
-              {[
-                28, 46, 35, 68, 52, 88, 57, 74, 48, 96, 65, 81, 46, 66, 98, 58,
-                72, 45, 86, 52, 76, 40, 64, 92,
-              ].map((x, i) => (
-                <i key={i} style={{ height: x + "%" }} />
-              ))}
+            <div className="pulse-content">
+              <div className="pulse-bars">
+                {[
+                  28, 46, 35, 68, 52, 88, 57, 74, 48, 96, 65, 81, 46, 66, 98, 58,
+                  72, 45, 86, 52, 76, 40, 64, 92,
+                ].map((x, i) => (
+                  <i key={i} style={{ height: x + "%" }} />
+                ))}
+              </div>
               <label className="order-instructions">
                 A note for our kitchen
                 <textarea
@@ -1515,7 +1538,6 @@ export default function App() {
                     className={used ? "occupied" : ""}
                     onClick={() => setPage("tables")}
                   >
-                    <span className="table-pip" />
                     <b>{t}</b>
                     <small>{used ? "In service" : "Available"}</small>
                   </button>
@@ -1568,11 +1590,6 @@ export default function App() {
             location.pathname === "/kitchen"
               ? "New tickets arrive live. Keep the pass moving."
               : "Track every table from first order to last plate."
-          }
-          right={
-            <span className="board-live">
-              <i /> Live updates on
-            </span>
           }
         />
         <div className="billing-search surface history-search">
@@ -1987,10 +2004,13 @@ export default function App() {
             </article>
           ))}
           {!categoryList.length && (
-            <div className="surface empty-billing">
-              <Tags />
+            <div className="surface empty-billing category-empty">
+              <span className="category-empty-icon"><Tags size={20} /></span>
               <h3>No categories yet</h3>
-              <p>Add categories to organize your menu.</p>
+              <p>Create your first category to start organizing the menu.</p>
+              <button className="primary-btn" onClick={() => setModal("category")}>
+                <Plus size={16} /> Create a category
+              </button>
             </div>
           )}
         </div>
@@ -2102,8 +2122,35 @@ export default function App() {
       a.click();
     } catch {}
   }
-  const Staff = () => (
-    <>
+  const Staff = () => {
+    const signedInUser = JSON.parse(sessionStorage.getItem("saffronUser") || "null");
+    const updateStaffAccess = async (user) => {
+      const active = !user.active;
+      if (!active && String(user._id) === String(signedInUser?.id)) {
+        notify("You cannot remove your own administrator access");
+        return;
+      }
+      const action = active ? "restore access to" : "remove access for";
+      if (!window.confirm(`Are you sure you want to ${action} ${user.name}?`)) return;
+      setStaffActionId(user._id);
+      try {
+        const response = await staffRequest(`/api/users/${encodeURIComponent(user._id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ active }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not update staff access");
+        setStaffUsers((current) => current.map((item) => item._id === data._id ? data : item));
+        setStaffActionId("");
+        notify(active ? "Staff access restored" : "Staff access removed");
+      } catch (error) {
+        setStaffActionId("");
+        notify(error.message || "Could not update staff access");
+      }
+    };
+    return (
+      <>
       <Header title="Staff & access" />
       <main className="main-content">
         <PanelTitle
@@ -2117,48 +2164,52 @@ export default function App() {
           }
         />
         <div className="staff-list surface">
-          {[
-            [
-              "AK",
-              "Arjun Kumar",
-              "admin@saffrontable.test",
-              "Administrator",
-              "Active",
-            ],
-            [
-              "MR",
-              "Meera Rao",
-              "meera@saffrontable.test",
-              "Kitchen staff",
-              "Active",
-            ],
-            [
-              "VN",
-              "Vikram Nair",
-              "vikram@saffrontable.test",
-              "Cashier",
-              "Active",
-            ],
-          ].map(([i, n, e, r, s]) => (
-            <div className="staff-row" key={e}>
-              <span className="avatar">{i}</span>
-              <div>
-                <b>{n}</b>
-                <small>{e}</small>
+          {staffLoading ? (
+            <div className="staff-state">Loading staff access…</div>
+          ) : staffError ? (
+            <div className="staff-state staff-state-error" role="alert">{staffError}</div>
+          ) : staffUsers.length === 0 ? (
+            <div className="staff-state">No team members are assigned to this branch yet.</div>
+          ) : staffUsers.map((user) => {
+            const initials = String(user.name || user.email)
+              .split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+            const roleLabel = user.role === "admin" ? "Administrator" : user.role === "cashier" ? "Cashier" : "Kitchen staff";
+            const isSelf = String(user._id) === String(signedInUser?.id);
+            return (
+              <div className="staff-row" key={user._id}>
+                <span className="avatar">{initials}</span>
+                <div className="staff-identity">
+                  <b>{user.name}</b>
+                  <small>{user.email}</small>
+                </div>
+                <span className="role-tag">{roleLabel}</span>
+                <span className={`staff-active ${user.active ? "is-active" : "is-disabled"}`}>
+                  <i />
+                  {user.active ? "Active" : "Access removed"}
+                </span>
+                <div className="staff-action-wrap">
+                  <button
+                    className="icon-button"
+                    aria-label={`Manage access for ${user.name}`}
+                    aria-expanded={staffActionId === user._id}
+                    onClick={() => setStaffActionId((current) => current === user._id ? "" : user._id)}
+                  >
+                    <MoreHorizontal />
+                  </button>
+                  {staffActionId === user._id && (
+                    <div className="staff-action-menu">
+                      <button
+                        disabled={isSelf && user.active}
+                        onClick={() => updateStaffAccess(user)}
+                      >
+                        {user.active ? "Remove access" : "Restore access"}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-              <span className="role-tag">{r}</span>
-              <span className="staff-active">
-                <i />
-                {s}
-              </span>
-              <button
-                className="icon-button"
-                onClick={() => notify(`${n} account settings`)}
-              >
-                <MoreHorizontal />
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="role-note surface">
           <Users />
@@ -2172,7 +2223,8 @@ export default function App() {
         </div>
       </main>
     </>
-  );
+    );
+  };
   const saveBranchCurrency = async (event) => {
     const currency = event.target.value;
     const selectedCurrency = COUNTRY_CURRENCIES.find(
@@ -2358,6 +2410,9 @@ export default function App() {
     <div
       className={`admin-app ${location.pathname === "/kitchen" ? "kitchen-mode" : ""}`}
     >
+      <Suspense fallback={null}>
+        <PortalAtmosphere />
+      </Suspense>
       {location.pathname !== "/kitchen" && <Sidebar />}
       {drawer && <div className="nav-scrim" onClick={() => setDrawer(false)} />}
       <div className="app-main">

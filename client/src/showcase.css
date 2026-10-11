@@ -24,8 +24,11 @@
 .landing-staff { height:42px; padding-inline:16px; border:1px solid #d7ae6d66; border-radius:6px; color:#f6e9d1; background:#17202a; font-size:13px; }
 .landing-staff:hover { background:#d1a55e; color:#18202a; }
 .landing-hero { max-width:none; min-height:min(720px,calc(100vh - 82px)); padding:0; display:block; position:relative; isolation:isolate; }
-.landing-hero-image { position:absolute; z-index:-1; inset:0; width:100%; border-radius:0; background-position:center 54%; }
-.hero-image-shade { background:linear-gradient(90deg,#07101af2 0%,#09121ad9 32%,#0a111a6e 65%,#0a111a30 100%),linear-gradient(0deg,#08101bd9,transparent 54%); }
+.landing-hero-image { position:absolute; z-index:-1; inset:0; width:100%; border-radius:0; background-image:url('/images/waterfall-interior-reference.png'); background-repeat:no-repeat; background-size:122% auto; background-position:center 52%; }
+.hero-image-shade { position:absolute; z-index:0; inset:0; background:linear-gradient(90deg,#07101af2 0%,#09121ad9 32%,#0a111a6e 65%,#0a111a30 100%),linear-gradient(0deg,#08101bd9,transparent 54%); }
+.hero-atmosphere { position:absolute!important; z-index:1; inset:0; width:100%!important; height:100%!important; pointer-events:none; opacity:.8; }
+.hero-atmosphere canvas { display:block; }
+.landing-hero-image .hero-image-label { z-index:2; }
 .landing-copy { position:absolute; inset:0 auto 0 max(calc((100vw - 1400px)/2),32px); width:min(700px,64vw); padding:70px 30px 60px 0; display:flex; flex-direction:column; justify-content:center; }
 .landing-kicker { color:#d5b477; font-size:12px; letter-spacing:2px; }
 .landing-copy h1 { max-width:700px; color:#fff6e7!important; font-size:clamp(58px,6.7vw,94px)!important; line-height:.98!important; text-shadow:0 5px 28px #0008; }
@@ -182,6 +185,7 @@
 @media (max-width:850px) {
   .landing-nav { height:70px; padding-inline:20px; }
   .landing-hero { min-height:640px; }
+  .landing-hero-image { background-size:auto 130%; background-position:center 54%; }
   .landing-copy { inset:0 18px; width:auto; padding:60px 6px; }
   .landing-copy h1 { font-size:clamp(52px,10vw,76px)!important; }
   .admin-app .sidebar { width:min(300px,86vw); }

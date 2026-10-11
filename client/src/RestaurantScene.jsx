@@ -375,6 +375,58 @@ function Room({ selected, tour, onSelect, reduced }) {
     </>
   );
 }
+
+function HeroAmbient({ reduced }) {
+  const dust = useRef(null);
+  const halo = useRef(null);
+  const positions = useMemo(() => {
+    const points = new Float32Array(96 * 3);
+    for (let i = 0; i < 96; i += 1) {
+      points[i * 3] = Math.random() * 10 - 5;
+      points[i * 3 + 1] = Math.random() * 5 - 2.5;
+      points[i * 3 + 2] = Math.random() * 2 - 1;
+    }
+    return points;
+  }, []);
+
+  useFrame(({ clock }, delta) => {
+    if (reduced) return;
+    if (dust.current) dust.current.rotation.y += delta * 0.012;
+    if (halo.current) {
+      halo.current.rotation.z = Math.sin(clock.elapsedTime * 0.12) * 0.08;
+      halo.current.rotation.x = Math.cos(clock.elapsedTime * 0.1) * 0.04;
+    }
+  });
+
+  return (
+    <>
+      <points ref={dust}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#f2cf91"
+          size={0.025}
+          transparent
+          opacity={0.55}
+          sizeAttenuation
+          depthWrite={false}
+        />
+      </points>
+      <group ref={halo} position={[2.2, 0.15, -1]}>
+        <mesh rotation={[0.62, 0.15, 0.2]}>
+          <torusGeometry args={[1.2, 0.008, 8, 120]} />
+          <meshBasicMaterial color="#e4bd79" transparent opacity={0.5} />
+        </mesh>
+        <mesh rotation={[0.62, -0.22, -0.35]}>
+          <torusGeometry args={[1.48, 0.004, 8, 120]} />
+          <meshBasicMaterial color="#fff0cf" transparent opacity={0.25} />
+        </mesh>
+      </group>
+    </>
+  );
+}
+
 export default function RestaurantScene({ onStaff, onOrder }) {
   const [selected, setSelected] = useState("dining"),
     [tour, setTour] = useState(false);
@@ -455,6 +507,15 @@ export default function RestaurantScene({ onStaff, onOrder }) {
         </div>
         <div className="landing-hero-image">
           <div className="hero-image-shade" />
+          <Canvas
+            className="hero-atmosphere"
+            aria-hidden="true"
+            camera={{ position: [0, 0, 8], fov: 48 }}
+            dpr={[1, 1]}
+            gl={{ alpha: true, antialias: false, powerPreference: "low-power" }}
+          >
+            <HeroAmbient reduced={reduced} />
+          </Canvas>
           <div className="hero-image-label">
             <i /> THE WATERFALL RESTAURANT <span>·</span> INDIRANAGAR
           </div>
