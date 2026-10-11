@@ -2,6 +2,7 @@ import "dotenv/config";
 import "dotenv/config";
 import express from "express";
 import http from "node:http";
+import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import cors from "cors";
 import jwt from "jsonwebtoken";
@@ -14,7 +15,7 @@ const app = express(),
   server = http.createServer(app),
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+      origin: process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || "http://localhost:5173",
       methods: ["GET", "POST", "PATCH"],
     },
   });
@@ -26,7 +27,7 @@ io.use((socket, next) => {
     next();
   } catch { next(new Error("Invalid session")); }
 });
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || "http://localhost:5173" }));
 app.use(express.json({ limit: "1mb" }));
 app.use((req, res, next) => {
   req.io = io;
@@ -535,6 +536,12 @@ app.get("/api/reports/items", auth("admin"), asyncRoute(async (req, res) => {
   }
   res.json([...rows.values()].sort((a, b) => b.sales - a.sales).slice(0, 50));
 }));
+const clientDist = fileURLToPath(new URL("../../client/dist/", import.meta.url));
+app.use(express.static(clientDist));
+app.get("*", (req, res, next) => {
+  if (req.path === "/api" || req.path.startsWith("/api/")) return next();
+  res.sendFile(fileURLToPath(new URL("../../client/dist/index.html", import.meta.url)), (error) => error && next(error));
+});
 app.use((e, req, res, next) => {
   console.error(e);
   if (e.code === 11000)
